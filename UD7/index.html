@@ -2,21 +2,14 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.11" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="author" content="Paco Aldarias" />
-  <title>UD7. Infraestructura de red: Lógicos y Físicos</title>
+  <title>ud7</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -27,17 +20,12 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/units.css" />
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">UD7. Infraestructura de red: Lógicos y Físicos</h1>
-<p class="subtitle">Módulo: Proyecto Intermodular II. ASIR</p>
-<p class="author">Paco Aldarias</p>
-<p class="date">15 de noviembre de 2026</p>
-</header>
 <nav id="TOC" role="doc-toc">
 <ul>
 <li><a href="#unidad-7-infraestructura-de-red-lógicos-y-físicos"
@@ -54,6 +42,10 @@ infraestructura de red</a>
 <ul>
 <li><a href="#diferencia-clave" id="toc-diferencia-clave">Diferencia
 clave</a></li>
+<li><a href="#arquitectura-de-red"
+id="toc-arquitectura-de-red">Arquitectura de red</a></li>
+<li><a href="#diseño-de-redes-jerárquico"
+id="toc-diseño-de-redes-jerárquico">Diseño de redes jerárquico</a></li>
 </ul></li>
 <li><a href="#infraestructura-física-de-red"
 id="toc-infraestructura-física-de-red">3. Infraestructura física de
@@ -80,6 +72,11 @@ id="toc-para-qué-sirven-los-diagramas-de-red">¿Para qué sirven los
 diagramas de red?</a></li>
 <li><a href="#tipos-de-diagramas" id="toc-tipos-de-diagramas">Tipos de
 diagramas</a></li>
+<li><a href="#documentación-común-de-red"
+id="toc-documentación-común-de-red">Documentación común de red</a></li>
+<li><a href="#servicios-y-aplicaciones-de-red-en-la-nube"
+id="toc-servicios-y-aplicaciones-de-red-en-la-nube">Servicios y
+aplicaciones de red en la nube</a></li>
 </ul></li>
 <li><a href="#diagramas-físicos-para-asir"
 id="toc-diagramas-físicos-para-asir">6. Diagramas físicos para ASIR</a>
@@ -128,6 +125,12 @@ lógico</a></li>
 </nav>
 <h1 id="unidad-7-infraestructura-de-red-lógicos-y-físicos">Unidad 7:
 Infraestructura de red: Lógicos y Físicos</h1>
+<ul>
+<li>Móulo: Proyecto Intermodular II. ASIR</li>
+<li>Profesor: Paco Aldarias</li>
+<li>Fecha: 3 de diciembre</li>
+<li>Curso: 2025-26</li>
+</ul>
 <h2 id="objetivos">Objetivos</h2>
 <ul>
 <li>Aprender a visualizar y documentar la estructura técnica de una
@@ -178,6 +181,45 @@ internet.</li>
 <li><strong>Infraestructura lógica:</strong> La configuración y
 protocolos que permiten la comunicación.</li>
 </ul>
+<h3 id="arquitectura-de-red">Arquitectura de red</h3>
+<p>Para cumplir las expectativas de los usuarios, los arquitectos de
+redes deben abordar cuatro características básicas:</p>
+<ul>
+<li><strong>Tolerancia a fallas:</strong> mantener la disponibilidad de
+la red cuando un componente o enlace falla, por ejemplo, mediante
+redundancia.</li>
+<li><strong>Escalabilidad:</strong> permitir que la red crezca y admita
+más usuarios, dispositivos o servicios sin perder un rendimiento
+adecuado.</li>
+<li><strong>Calidad de servicio (QoS):</strong> priorizar determinados
+tipos de tráfico para cumplir requisitos de rendimiento, como el ancho
+de banda y la latencia.</li>
+<li><strong>Seguridad:</strong> proteger la red, los dispositivos y los
+datos frente a accesos no autorizados y otras amenazas.</li>
+</ul>
+<h3 id="diseño-de-redes-jerárquico">Diseño de redes jerárquico</h3>
+<p>En un diseño de red jerárquico, cada capa cumple una función
+específica en la conexión de los dispositivos y el transporte del
+tráfico IP:</p>
+<ul>
+<li><strong>Capa de acceso:</strong> conecta los dispositivos finales
+—como ordenadores, teléfonos IP y puntos de acceso— con la red. Sus
+switches pueden asignar los puertos a una VLAN y aplicar controles
+básicos de acceso.</li>
+<li><strong>Capa de distribución:</strong> reúne las conexiones de
+varios switches de acceso y sirve de enlace con el núcleo. Puede
+realizar el enrutamiento entre VLAN y aplicar políticas de red, como
+listas de control de acceso (ACL) y reglas de calidad de servicio
+(QoS).</li>
+<li><strong>Capa de núcleo:</strong> forma la parte central de la red y
+conecta las capas de distribución. Está diseñada para transportar
+grandes volúmenes de tráfico de forma rápida, fiable y con pocas
+interrupciones.</li>
+</ul>
+<p>El tráfico pasa por las capas necesarias según su destino: por
+ejemplo, para comunicarse con otra VLAN o con otra parte de la red,
+puede ir desde acceso a distribución y, si hace falta, al núcleo. La
+respuesta vuelve por la ruta correspondiente.</p>
 <hr />
 <h2 id="infraestructura-física-de-red">3. Infraestructura física de
 red</h2>
@@ -273,6 +315,45 @@ y protocolos.</p>
 <pre class="text"><code>[PC1 192.168.1.10 VLAN10] \
                            [Switch]---[Router 192.168.1.1]
 [PC2 192.168.2.10 VLAN20] /</code></pre>
+<h3 id="documentación-común-de-red">Documentación común de red</h3>
+<p>La documentación de red reúne la información necesaria para
+comprender, administrar y mantener la infraestructura. Incluye:</p>
+<ul>
+<li><strong>Diagramas lógicos y físicos</strong> de la topología de
+red.</li>
+<li><strong>Documentación de los dispositivos</strong>, con la
+información pertinente de cada equipo, como su modelo, ubicación,
+configuración y conexiones.</li>
+<li><strong>Documentación de referencia del rendimiento</strong>, que
+registra los valores habituales de la red para ayudar a detectar cambios
+y problemas.</li>
+</ul>
+<p>Los diagramas de topología pueden incluir, además de los dispositivos
+y sus conexiones:</p>
+<ul>
+<li>La disposición física de los equipos y sus conexiones.</li>
+<li>La gestión de direcciones IP y VLAN.</li>
+<li>Las políticas de seguridad y las conexiones VPN.</li>
+<li>La gestión de recursos y los servicios en la nube.</li>
+<li>Las políticas de enrutamiento.</li>
+<li>Las políticas de acceso remoto para trabajadores remotos e
+híbridos.</li>
+</ul>
+<h3 id="servicios-y-aplicaciones-de-red-en-la-nube">Servicios y
+aplicaciones de red en la nube</h3>
+<p>Los servicios en la nube suelen clasificarse según el nivel de
+recursos que proporciona el proveedor:</p>
+<ul>
+<li><strong>SaaS (Software as a Service):</strong> aplicaciones listas
+para usar a través de Internet; el proveedor gestiona la aplicación y la
+infraestructura.</li>
+<li><strong>PaaS (Platform as a Service):</strong> una plataforma y
+herramientas para desarrollar y desplegar aplicaciones sin administrar
+directamente los servidores subyacentes.</li>
+<li><strong>IaaS (Infrastructure as a Service):</strong> recursos
+informáticos virtualizados, como máquinas virtuales, almacenamiento y
+redes, que el cliente configura y administra.</li>
+</ul>
 <hr />
 <h2 id="diagramas-físicos-para-asir">6. Diagramas físicos para ASIR</h2>
 <h3 id="qué-mostrar">Qué mostrar</h3>
@@ -429,7 +510,7 @@ acceso a internet.</li>
 </ul>
 <h2 id="ejercicios">Ejercicios</h2>
 <p>Los enunciados y soluciones de los ejemplos están en el <a
-href="ud7-ejercicios.pdf">fichero de ejercicios</a>.</p>
+href="ud7-ejercicios.pdf">fichero de ejercicios pdf</a>.</p>
 <hr />
 <h2 id="conclusión">11. Conclusión</h2>
 <ul>
