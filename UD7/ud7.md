@@ -1,12 +1,9 @@
----
-title: "UD7. Infraestructura de red: Lógicos y Físicos"
-subtitle: "Módulo: Proyecto Intermodular II. ASIR"
-author: "Paco Aldarias"
-date: "15 de noviembre de 2026"
-lang: es
----
-
 # Unidad 7: Infraestructura de red: Lógicos y Físicos
+* Móulo: Proyecto Intermodular II. ASIR
+* Profesor: Paco Aldarias
+* Fecha: 3 de diciembre
+* Curso: 2025-26
+
 
 ## Objetivos
 
@@ -39,6 +36,25 @@ La **infraestructura de red** es el conjunto de componentes físicos y lógicos 
 
 * **Infraestructura física:** Los elementos tangibles (hardware).
 * **Infraestructura lógica:** La configuración y protocolos que permiten la comunicación.
+
+### Arquitectura de red
+
+Para cumplir las expectativas de los usuarios, los arquitectos de redes deben abordar cuatro características básicas:
+
+* **Tolerancia a fallas:** mantener la disponibilidad de la red cuando un componente o enlace falla, por ejemplo, mediante redundancia.
+* **Escalabilidad:** permitir que la red crezca y admita más usuarios, dispositivos o servicios sin perder un rendimiento adecuado.
+* **Calidad de servicio (QoS):** priorizar determinados tipos de tráfico para cumplir requisitos de rendimiento, como el ancho de banda y la latencia.
+* **Seguridad:** proteger la red, los dispositivos y los datos frente a accesos no autorizados y otras amenazas.
+
+### Diseño de redes jerárquico
+
+En un diseño de red jerárquico, cada capa cumple una función específica en la conexión de los dispositivos y el transporte del tráfico IP:
+
+* **Capa de acceso:** conecta los dispositivos finales —como ordenadores, teléfonos IP y puntos de acceso— con la red. Sus switches pueden asignar los puertos a una VLAN y aplicar controles básicos de acceso.
+* **Capa de distribución:** reúne las conexiones de varios switches de acceso y sirve de enlace con el núcleo. Puede realizar el enrutamiento entre VLAN y aplicar políticas de red, como listas de control de acceso (ACL) y reglas de calidad de servicio (QoS).
+* **Capa de núcleo:** forma la parte central de la red y conecta las capas de distribución. Está diseñada para transportar grandes volúmenes de tráfico de forma rápida, fiable y con pocas interrupciones.
+
+El tráfico pasa por las capas necesarias según su destino: por ejemplo, para comunicarse con otra VLAN o con otra parte de la red, puede ir desde acceso a distribución y, si hace falta, al núcleo. La respuesta vuelve por la ruta correspondiente.
 
 ---
 
@@ -139,6 +155,31 @@ Muestra cómo se comunican los dispositivos, incluyendo IPs, subredes y protocol
                            [Switch]---[Router 192.168.1.1]
 [PC2 192.168.2.10 VLAN20] /
 ```
+
+### Documentación común de red
+
+La documentación de red reúne la información necesaria para comprender, administrar y mantener la infraestructura. Incluye:
+
+* **Diagramas lógicos y físicos** de la topología de red.
+* **Documentación de los dispositivos**, con la información pertinente de cada equipo, como su modelo, ubicación, configuración y conexiones.
+* **Documentación de referencia del rendimiento**, que registra los valores habituales de la red para ayudar a detectar cambios y problemas.
+
+Los diagramas de topología pueden incluir, además de los dispositivos y sus conexiones:
+
+* La disposición física de los equipos y sus conexiones.
+* La gestión de direcciones IP y VLAN.
+* Las políticas de seguridad y las conexiones VPN.
+* La gestión de recursos y los servicios en la nube.
+* Las políticas de enrutamiento.
+* Las políticas de acceso remoto para trabajadores remotos e híbridos.
+
+### Servicios y aplicaciones de red en la nube
+
+Los servicios en la nube suelen clasificarse según el nivel de recursos que proporciona el proveedor:
+
+* **SaaS (Software as a Service):** aplicaciones listas para usar a través de Internet; el proveedor gestiona la aplicación y la infraestructura.
+* **PaaS (Platform as a Service):** una plataforma y herramientas para desarrollar y desplegar aplicaciones sin administrar directamente los servidores subyacentes.
+* **IaaS (Infrastructure as a Service):** recursos informáticos virtualizados, como máquinas virtuales, almacenamiento y redes, que el cliente configura y administra.
 
 ---
 
