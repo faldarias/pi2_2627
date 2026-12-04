@@ -1,0 +1,30 @@
+@startuml
+title Despliegue de aplicación con Ansible y Docker Compose
+
+node "Equipo de control" as control {
+  node "Ansible Core" as ansible
+  artifact "inventario.ini" as inventario
+  artifact "desplegar.yml" as playbook
+  artifact "compose.yaml" as compose_local
+}
+
+node "Servidor Linux\n192.0.2.20" as servidor {
+  artifact "compose.yaml\n/opt/mi-aplicacion/" as compose_remoto
+  node "Docker Engine\nDocker Compose v2" as docker {
+    artifact "Contenedor web\nnginx:1.27-alpine" as web
+    database "Contenedor db\npostgres:16-alpine" as db
+    artifact "Volumen datos_db" as datos
+  }
+}
+
+node "Cliente" as cliente
+
+inventario ..> ansible : configura hosts
+playbook ..> ansible : define tareas
+ansible --> servidor : SSH / TCP 22
+compose_local --> compose_remoto : copia por SSH
+compose_remoto ..> docker : define servicios
+cliente --> web : HTTP / TCP 8080 → 80
+web --> db : red interna backend
+db --> datos : persistencia
+@enduml

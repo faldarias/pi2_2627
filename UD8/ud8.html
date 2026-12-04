@@ -1,0 +1,1166 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>UD8 Despliegue de infraestructuras de red</title><style>/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+html, body {
+	font-family: var(--markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+body {
+	padding-top: 1em;
+}
+
+/* Reset margin top for elements */
+h1, h2, h3, h4, h5, h6,
+p, ol, ul, pre {
+	margin-top: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-weight: 600;
+	margin-top: 24px;
+	margin-bottom: 16px;
+	line-height: 1.25;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+.code-line-diff {
+	border-radius: 2px;
+	box-shadow: -4px 0 0 transparent;
+}
+
+.code-line-diff-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-insertedLineBackground);
+}
+
+.code-line-diff-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-removedLineBackground);
+}
+
+.vscode-high-contrast .code-line-diff-added {
+	outline: 1px solid var(--vscode-diffEditor-insertedTextBorder);
+}
+
+.vscode-high-contrast .code-line-diff-deleted {
+	outline: 1px solid var(--vscode-diffEditor-removedTextBorder);
+}
+
+::highlight(diff-inner-added) {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+::highlight(diff-inner-deleted) {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+}
+
+/* Hide the empty marker spans so they don't affect layout */
+[data-diff-start],
+[data-diff-end] {
+	display: contents;
+}
+
+/* Change indicator — shown where lines were deleted or modified */
+.diff-change-indicator {
+	position: relative;
+	height: 4px;
+	overflow: visible;
+	z-index: 1;
+}
+
+/* Single visual element for the entire arrow + bar shape (avoids transparent color overlap) */
+.diff-change-indicator::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: -12px;
+	right: 0;
+	height: 12px;
+	background-color: var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+	clip-path: polygon(
+		0px 0px,
+		4px 4px,
+		100% 4px,
+		100% 8px,
+		4px 8px,
+		0px 12px
+	);
+	pointer-events: none;
+}
+
+/* Transparent hover target over the gutter arrow area */
+.diff-change-indicator-arrow {
+	display: block;
+	position: absolute;
+	top: -4px;
+	left: -12px;
+	width: 12px;
+	height: 12px;
+	cursor: pointer;
+	z-index: 2;
+}
+
+.diff-change-indicator-arrow:hover > .diff-change-indicator-tooltip,
+.diff-change-indicator-arrow > .diff-change-indicator-tooltip:hover {
+	display: block;
+}
+
+.diff-change-indicator-arrow > .diff-change-indicator-tooltip {
+	left: 8px;
+	top: 100%;
+	right: auto;
+	width: max-content;
+	max-width: 80vw;
+}
+
+/* Modified lines override the left gutter bar color */
+.code-line-diff-modified.code-line-diff-added {
+	box-shadow: none;
+}
+
+/* Modification indicator uses a subtler style placed after the changed block */
+.diff-change-indicator-modification {
+	height: 2px;
+	background: repeating-linear-gradient(
+		90deg,
+		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 0px,
+		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 4px,
+		transparent 4px,
+		transparent 8px
+	);
+}
+
+.diff-change-indicator-modification .diff-change-indicator-arrow {
+	background: inherit;
+}
+
+/* Left gutter bar for modification blocks */
+.diff-modification-gutter {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -12px;
+	width: 4px;
+	z-index: 5;
+	background-color: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
+	cursor: pointer;
+}
+
+.diff-modification-gutter:hover > .diff-change-indicator-tooltip,
+.diff-modification-gutter > .diff-change-indicator-tooltip:hover {
+	display: block;
+}
+
+.diff-modification-gutter > .diff-change-indicator-tooltip {
+	left: 4px;
+	top: 0;
+	right: auto;
+	width: max-content;
+	max-width: 80vw;
+}
+
+.diff-change-indicator-tooltip {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 10;
+	background-color: var(--vscode-editor-background);
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, rgba(127, 127, 127, 0.35)));
+	border-radius: 3px;
+	max-height: min(400px, 80vh);
+	overflow-y: auto;
+	overflow-x: hidden;
+	overscroll-behavior: contain;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.diff-change-indicator-tooltip pre {
+	margin: 0;
+	font-size: 0.9em;
+	background: transparent;
+	border: 0;
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--vscode-editor-foreground);
+}
+
+.diff-tooltip-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	border-left: 4px solid var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+	padding: 2px 6px;
+}
+
+.diff-tooltip-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+	border-left: 4px solid var(--vscode-diffEditorGutter-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));
+	padding: 2px 6px;
+}
+
+.diff-tooltip-inner-deleted,
+.diff-tooltip-inner-added {
+	box-decoration-break: clone;
+}
+
+.diff-tooltip-inner-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	text-decoration: line-through;
+	text-decoration-color: var(--vscode-editor-foreground);
+}
+
+.diff-tooltip-inner-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+body.showEditorSelection :not(tr,ul,ol).code-active-line:before,
+body.showEditorSelection :not(tr,ul,ol).code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+.vscode-high-contrast.showEditorSelection  :not(tr,ul,ol).code-line .code-line:hover:before {
+	border-left: none;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+/* Prevent `sub` and `sup` elements from affecting line height */
+sub,
+sup {
+	line-height: 0;
+}
+
+ul ul:first-child,
+ul ol:first-child,
+ol ul:first-child,
+ol ol:first-child {
+	margin-bottom: 0;
+}
+
+img, video {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+p {
+	margin-bottom: 16px;
+}
+
+li p {
+	margin-bottom: 0.7em;
+}
+
+ul,
+ol {
+	margin-bottom: 0.7em;
+}
+
+hr {
+	border: 0;
+	height: 1px;
+	border-bottom: 1px solid;
+}
+
+h1 {
+	font-size: 2em;
+	margin-top: 0;
+	padding-bottom: 0.3em;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h2 {
+	font-size: 1.5em;
+	padding-bottom: 0.3em;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h3 {
+	font-size: 1.25em;
+}
+
+h4 {
+	font-size: 1em;
+}
+
+h5 {
+	font-size: 0.875em;
+}
+
+h6 {
+	font-size: 0.85em;
+}
+
+table {
+	border-collapse: collapse;
+	margin-bottom: 0.7em;
+}
+
+th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+th,
+td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0;
+	padding: 0px 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+	border-radius: 2px;
+}
+
+code {
+	font-family: var(--vscode-editor-font-family, "SF Mono", Monaco, Menlo, Consolas, "Ubuntu Mono", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace);
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	display: inline-block;
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+	background: none;
+}
+
+/** Theming */
+
+pre {
+	position: relative;
+	background-color: var(--vscode-textCodeBlock-background);
+	border: 1px solid var(--vscode-widget-border);
+}
+
+/* Code block copy button */
+.code-block-copy-button {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));
+	border-radius: 4px;
+	background-color: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+	color: var(--vscode-editor-foreground);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+pre:hover > .code-block-copy-button,
+.code-block-copy-button:focus {
+	opacity: 1;
+}
+
+.code-block-copy-button:hover {
+	background-color: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+}
+
+.code-block-copy-button:active {
+	background-color: var(--vscode-toolbar-activeBackground, rgba(99, 102, 103, 0.31));
+}
+
+.code-block-copy-button.copied {
+	color: var(--vscode-testing-iconPassed, #73c991);
+	opacity: 1;
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light h2,
+.vscode-light hr,
+.vscode-light td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark h2,
+.vscode-dark hr,
+.vscode-dark td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Frontmatter rendering */
+table.frontmatter {
+	margin-bottom: 16px;
+	border-collapse: collapse;
+}
+
+table.frontmatter th,
+table.frontmatter td {
+	padding: 6px 13px;
+	border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));
+	text-align: left;
+	vertical-align: top;
+}
+
+table.frontmatter th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+table.frontmatter td > ul {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+pre.frontmatter {
+	margin-bottom: 16px;
+}
+
+.frontmatter-error {
+	margin-bottom: 16px;
+	padding: 8px 13px;
+	border-left: 4px solid var(--vscode-editorError-foreground, #f48771);
+	background: var(--vscode-inputValidation-errorBackground, rgba(244, 135, 113, 0.1));
+	color: var(--vscode-editorError-foreground, #f48771);
+}
+
+.frontmatter-error pre {
+	margin: 6px 0 0;
+	white-space: pre-wrap;
+	color: inherit;
+	background: transparent;
+	padding: 0;
+}
+</style><style>/*
+https://raw.githubusercontent.com/isagalaev/highlight.js/master/src/styles/vs2015.css
+*/
+/*
+ * Visual Studio 2015 dark style
+ * Author: Nicolas LLOBERA <nllobera@gmail.com>
+ */
+
+
+.hljs-keyword,
+.hljs-literal,
+.hljs-symbol,
+.hljs-name {
+	color: #569CD6;
+}
+.hljs-link {
+	color: #569CD6;
+	text-decoration: underline;
+}
+
+.hljs-built_in,
+.hljs-type {
+	color: #4EC9B0;
+}
+
+.hljs-number,
+.hljs-class {
+	color: #B8D7A3;
+}
+
+.hljs-string,
+.hljs-meta-string {
+	color: #D69D85;
+}
+
+.hljs-regexp,
+.hljs-template-tag {
+	color: #9A5334;
+}
+
+.hljs-subst,
+.hljs-function,
+.hljs-title,
+.hljs-params,
+.hljs-formula {
+	color: #DCDCDC;
+}
+
+.hljs-comment,
+.hljs-quote {
+	color: #57A64A;
+	font-style: italic;
+}
+
+.hljs-doctag {
+	color: #608B4E;
+}
+
+.hljs-meta,
+.hljs-meta-keyword,
+.hljs-tag {
+	color: #9B9B9B;
+}
+
+.hljs-variable,
+.hljs-template-variable {
+	color: #BD63C5;
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-builtin-name {
+	color: #9CDCFE;
+}
+
+.hljs-section {
+	color: gold;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+
+/*.hljs-code {
+	font-family:'Monospace';
+}*/
+
+.hljs-bullet,
+.hljs-selector-tag,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+	color: #D7BA7D;
+}
+
+.hljs-addition {
+	background-color: var(--vscode-diffEditor-insertedTextBackground, rgba(155, 185, 85, 0.2));
+	color: rgb(155, 185, 85);
+	display: inline-block;
+	width: 100%;
+}
+
+.hljs-deletion {
+	background: var(--vscode-diffEditor-removedTextBackground, rgba(255, 0, 0, 0.2));
+	color: rgb(255, 0, 0);
+	display: inline-block;
+	width: 100%;
+}
+
+
+/*
+From https://raw.githubusercontent.com/isagalaev/highlight.js/master/src/styles/vs.css
+*/
+/*
+
+Visual Studio-like style based on original C# coloring by Jason Diamond <jason@diamond.name>
+
+*/
+
+.vscode-light .hljs-function,
+.vscode-light .hljs-params,
+.vscode-light .hljs-number,
+.vscode-light .hljs-class  {
+	color: inherit;
+}
+
+.vscode-light .hljs-comment,
+.vscode-light .hljs-quote,
+.vscode-light .hljs-number,
+.vscode-light .hljs-class,
+.vscode-light .hljs-variable {
+	color: #008000;
+}
+
+.vscode-light .hljs-keyword,
+.vscode-light .hljs-selector-tag,
+.vscode-light .hljs-name,
+.vscode-light .hljs-tag {
+	color: #00f;
+}
+
+.vscode-light .hljs-built_in,
+.vscode-light .hljs-builtin-name {
+	color: #007acc;
+}
+
+.vscode-light .hljs-string,
+.vscode-light .hljs-section,
+.vscode-light .hljs-attribute,
+.vscode-light .hljs-literal,
+.vscode-light .hljs-template-tag,
+.vscode-light .hljs-template-variable,
+.vscode-light .hljs-type {
+	color: #a31515;
+}
+
+.vscode-light .hljs-subst,
+.vscode-light .hljs-selector-attr,
+.vscode-light .hljs-selector-pseudo,
+.vscode-light .hljs-meta,
+.vscode-light .hljs-meta-keyword {
+	color: #2b91af;
+}
+.vscode-light .hljs-title,
+.vscode-light .hljs-doctag {
+	color: #808080;
+}
+
+.vscode-light .hljs-attr {
+	color: #f00;
+}
+
+.vscode-light .hljs-symbol,
+.vscode-light .hljs-bullet,
+.vscode-light .hljs-link {
+	color: #00b0e8;
+}
+
+
+.vscode-light .hljs-emphasis {
+	font-style: italic;
+}
+
+.vscode-light .hljs-strong {
+	font-weight: bold;
+}
+</style><style>/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+</style><style>/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.katex-error {
+	color: var(--vscode-editorError-foreground);
+}
+
+/* KaTeX clips its accessible MathML to a 1px box. Keep its paint work inside that box as the preview reflows. */
+.katex .katex-mathml {
+	contain: paint;
+}
+</style><style>.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}</style><style>:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+</style><style>@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+</style><style>.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+</style><style>
+.mermaid-diagram { margin: 1em 0; text-align: center; break-inside: avoid; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+img { max-width: 100%; break-inside: avoid; }
+h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+.task-list-item { list-style-type: none; }
+.task-list-item-checkbox { margin: 0 0.2em 0.25em -1.4em; vertical-align: middle; }
+</style><style>body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif; font-size: 14px; line-height: 1.6; }</style></head><body class="vscode-body vscode-light">
+				<h1 id="ud8-despliegue-de-infraestructuras-de-red">UD8 Despliegue de infraestructuras de red</h1>
+<ul>
+<li><strong>Módulo:</strong> Proyecto Intermodular II · ASIR2</li>
+<li><strong>Curso:</strong> 2026-27</li>
+<li><strong>Unidad:</strong> UD8</li>
+</ul>
+<h2 id="objetivos">Objetivos</h2>
+<p>Al terminar esta unidad podrás:</p>
+<ul>
+<li>Explicar las etapas de un despliegue de infraestructura y por qué conviene automatizarlas.</li>
+<li>Describir cómo colaborar con Git y desplegar servicios con Docker Compose.</li>
+<li>Automatizar la configuración de servidores con Ansible.</li>
+<li>Interpretar y elaborar diagramas UML de despliegue.</li>
+<li>Relacionar despliegue con documentación de red, pruebas, seguridad y operación.</li>
+</ul>
+<h2 id="1-qué-significa-desplegar-una-infraestructura">1. ¿Qué significa desplegar una infraestructura?</h2>
+<p>Un <strong>despliegue</strong> es el proceso de preparar y poner en funcionamiento una solución en un entorno concreto. Puede incluir servidores, redes, sistemas operativos, contenedores, servicios, reglas de acceso, datos y monitorización.</p>
+<p>No consiste únicamente en copiar archivos a un servidor. Un despliegue fiable debe ser:</p>
+<ul>
+<li><strong>Repetible:</strong> se puede ejecutar de nuevo y obtener el estado esperado.</li>
+<li><strong>Trazable:</strong> se puede identificar qué versión y cambios están instalados.</li>
+<li><strong>Verificable:</strong> se comprueba que los servicios funcionan.</li>
+<li><strong>Recuperable:</strong> existe un procedimiento para volver a un estado conocido.</li>
+<li><strong>Seguro:</strong> limita accesos y evita exponer secretos o servicios innecesarios.</li>
+</ul>
+<h3 id="entornos-habituales">Entornos habituales</h3>
+<ul>
+<li><strong>Desarrollo:</strong> permite cambiar y probar la solución.</li>
+<li><strong>Pruebas o preproducción:</strong> reproduce, en lo posible, las condiciones de producción.</li>
+<li><strong>Producción:</strong> ofrece el servicio a sus usuarios.</li>
+</ul>
+<p>Separar entornos reduce el riesgo de probar cambios directamente sobre los usuarios. Las direcciones, credenciales y datos deben ser distintos para cada entorno.</p>
+<h3 id="ciclo-de-despliegue">Ciclo de despliegue</h3>
+<ol>
+<li><strong>Planificar:</strong> identificar requisitos, responsables, dependencias, riesgos y ventana de intervención.</li>
+<li><strong>Versionar:</strong> guardar código, configuraciones y documentación en Git.</li>
+<li><strong>Preparar:</strong> comprobar los servidores, la conectividad, los permisos y las dependencias.</li>
+<li><strong>Desplegar:</strong> aplicar la configuración y poner en marcha los servicios.</li>
+<li><strong>Validar:</strong> ejecutar pruebas técnicas y funcionales.</li>
+<li><strong>Observar:</strong> revisar métricas, registros y alertas.</li>
+<li><strong>Documentar y mejorar:</strong> anotar la versión desplegada, incidencias y cambios pendientes.</li>
+</ol>
+<h2 id="2-docker-compose">2. Docker Compose</h2>
+<p><strong>Docker Compose</strong> permite definir una aplicación formada por varios contenedores en un archivo YAML, normalmente <code>compose.yaml</code>. Por ejemplo, una aplicación web puede depender de un servidor web y una base de datos. Compose describe los servicios, las redes y los volúmenes necesarios para ejecutarlos juntos.</p>
+<p>Compose es apropiado para entornos de desarrollo, laboratorios, servidores pequeños y despliegues de una sola máquina. No sustituye a una plataforma de orquestación de clústeres cuando hacen falta alta disponibilidad y gestión distribuida.</p>
+<h3 id="ejemplo-aplicación-web-y-base-de-datos">Ejemplo: aplicación web y base de datos</h3>
+<p>El siguiente ejemplo muestra la estructura. Las imágenes y contraseñas son valores de demostración: antes de usarlo, deben adaptarse a la aplicación y gestionarse de forma segura.</p>
+<pre><code class="language-yaml"><span class="hljs-attr">services:</span>
+  <span class="hljs-attr">web:</span>
+    <span class="hljs-attr">image:</span> <span class="hljs-string">nginx:1.27-alpine</span>
+    <span class="hljs-attr">ports:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">"8080:80"</span>
+    <span class="hljs-attr">depends_on:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">db</span>
+    <span class="hljs-attr">networks:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">frontend</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">backend</span>
+    <span class="hljs-attr">restart:</span> <span class="hljs-string">unless-stopped</span>
+
+  <span class="hljs-attr">db:</span>
+    <span class="hljs-attr">image:</span> <span class="hljs-string">postgres:16-alpine</span>
+    <span class="hljs-attr">environment:</span>
+      <span class="hljs-attr">POSTGRES_DB:</span> <span class="hljs-string">${POSTGRES_DB}</span>
+      <span class="hljs-attr">POSTGRES_USER:</span> <span class="hljs-string">${POSTGRES_USER}</span>
+      <span class="hljs-attr">POSTGRES_PASSWORD:</span> <span class="hljs-string">${POSTGRES_PASSWORD}</span>
+    <span class="hljs-attr">volumes:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">datos_db:/var/lib/postgresql/data</span>
+    <span class="hljs-attr">networks:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-string">backend</span>
+    <span class="hljs-attr">restart:</span> <span class="hljs-string">unless-stopped</span>
+
+<span class="hljs-attr">networks:</span>
+  <span class="hljs-attr">frontend:</span>
+  <span class="hljs-attr">backend:</span>
+    <span class="hljs-attr">internal:</span> <span class="hljs-literal">true</span>
+
+<span class="hljs-attr">volumes:</span>
+  <span class="hljs-attr">datos_db:</span>
+</code></pre>
+<p>En una aplicación real, el servicio <code>web</code> se sustituiría o configuraría para servir la aplicación y conectarse a <code>db</code>. La red <code>backend</code> es interna para que la base de datos no se publique directamente en la red del anfitrión. <code>depends_on</code> establece el orden de inicio, pero por sí solo no garantiza que la base de datos esté lista para aceptar conexiones; la aplicación debe gestionar los reintentos o configurarse una comprobación de salud adecuada.</p>
+<p><img src="plantuml/dockercompose.png" alt="Diagrama UML de despliegue con Docker Composer"></p>
+<p>Fuente editable: <a href="plantuml/dockercompose.puml">dockercompose.puml</a>.</p>
+<h3 id="operaciones-frecuentes">Operaciones frecuentes</h3>
+<p>Ejecuta estos comandos desde el directorio que contiene <code>compose.yaml</code>:</p>
+<pre><code class="language-bash">docker compose config                 <span class="hljs-comment"># Validar y mostrar la configuración resultante</span>
+docker compose up -d                  <span class="hljs-comment"># Crear e iniciar los servicios</span>
+docker compose ps                     <span class="hljs-comment"># Consultar su estado</span>
+docker compose logs -f                <span class="hljs-comment"># Seguir los registros</span>
+docker compose pull                   <span class="hljs-comment"># Descargar las imágenes declaradas</span>
+docker compose up -d                  <span class="hljs-comment"># Aplicar cambios y recrear lo necesario</span>
+docker compose down                   <span class="hljs-comment"># Detener y retirar contenedores y redes</span>
+</code></pre>
+<p><code>docker compose down</code> no elimina normalmente los volúmenes nombrados; para retirarlos se requiere una opción adicional. No se deben borrar volúmenes con datos sin verificar primero la copia de seguridad y el alcance de la operación.</p>
+<h3 id="persistencia-y-actualización">Persistencia y actualización</h3>
+<ul>
+<li>Los datos que deban sobrevivir a la sustitución de un contenedor se guardan en <strong>volúmenes</strong> o en un almacenamiento externo.</li>
+<li>Los contenedores deben poder recrearse desde una imagen y una configuración versionadas; no se deben tratar como almacenamiento permanente.</li>
+<li>En producción, fija versiones de imágenes y planifica su actualización. Una etiqueta mutable como <code>latest</code> dificulta reproducir exactamente un despliegue.</li>
+<li>Antes de actualizar una base de datos, revisa la compatibilidad, realiza una copia de seguridad y define cómo recuperar el servicio.</li>
+</ul>
+<h3 id="ficheros-y-secretos">Ficheros y secretos</h3>
+<p>El repositorio puede guardar <code>compose.yaml</code>, archivos de configuración de ejemplo y un <code>.env.example</code> sin valores confidenciales. El <code>.env</code> con valores locales reales debe excluirse de Git mediante <code>.gitignore</code>.</p>
+<p>No publiques contraseñas, tokens, claves privadas ni certificados privados en el repositorio ni en imágenes. En producción, usa un gestor de secretos o el mecanismo de secretos disponible en la plataforma. Los ficheros de entorno son prácticos para desarrollo, pero no equivalen por sí solos a un almacén seguro de secretos.</p>
+<h2 id="3-git-para-desplegar-de-forma-controlada">3. Git para desplegar de forma controlada</h2>
+<p>Git permite versionar los archivos que describen la infraestructura, revisar cambios y saber qué versión se ha desplegado. En un proyecto ASIR pueden mantenerse juntos:</p>
+<ul>
+<li><code>compose.yaml</code> y configuraciones de servicios.</li>
+<li>Playbooks, roles e inventarios de Ansible, sin datos confidenciales.</li>
+<li>Diagramas de red y UML, instrucciones de despliegue y procedimientos de recuperación.</li>
+<li>Scripts de comprobación y pruebas.</li>
+</ul>
+<h3 id="flujo-de-trabajo-sugerido">Flujo de trabajo sugerido</h3>
+<ol>
+<li>Mantén <code>main</code> como rama estable.</li>
+<li>Crea una rama corta para un cambio concreto, por ejemplo <code>feat/despliegue-web</code>.</li>
+<li>Modifica y valida los archivos en desarrollo.</li>
+<li>Registra el cambio en uno o varios commits comprensibles.</li>
+<li>Abre una <em>pull request</em> (PR) para revisar configuración, seguridad y documentación.</li>
+<li>Ejecuta las pruebas acordadas y fusiona el cambio aprobado.</li>
+<li>Despliega una versión identificable y registra el resultado.</li>
+</ol>
+<pre><code class="language-bash">git switch main
+git pull --ff-only
+git switch -c feat/despliegue-web
+
+docker compose config
+git status
+git add compose.yaml .env.example
+git commit -m <span class="hljs-string">"feat: definir servicios de la aplicación"</span>
+git push -u origin feat/despliegue-web
+</code></pre>
+<p>Antes de ejecutar <code>git add</code>, comprueba que los cambios no incluyen credenciales, datos personales, copias de seguridad o ficheros generados que no deban publicarse. Si un secreto llega al historial remoto, quitarlo del último commit no basta: hay que revocarlo o rotarlo y seguir el procedimiento de limpieza del repositorio.</p>
+<h3 id="git-cicd-y-gitops">Git, CI/CD y GitOps</h3>
+<ul>
+<li><strong>Integración continua (CI):</strong> cada cambio puede activar validaciones automáticas, como análisis de YAML, pruebas y revisión de dependencias.</li>
+<li><strong>Entrega o despliegue continuo (CD):</strong> automatiza la preparación y, según la política, la publicación de versiones en los entornos.</li>
+<li><strong>GitOps:</strong> utiliza Git como fuente declarativa del estado deseado. Un sistema autorizado detecta cambios aprobados y los reconcilia con el entorno.</li>
+</ul>
+<p>Guardar configuraciones en Git no convierte automáticamente un proceso en GitOps. Hace falta definir quién puede aprobar y aplicar cambios, cómo se protegen las credenciales, qué entornos están autorizados y cómo se detectan desviaciones.</p>
+<h2 id="4-ansible-para-automatizar-servidores">4. Ansible para automatizar servidores</h2>
+<p><strong>Ansible</strong> es una herramienta de automatización que administra equipos, normalmente conectándose por SSH a servidores Linux. Describe tareas en <em>playbooks</em> YAML y no requiere instalar un agente permanente en cada anfitrión. Para Windows existen conexiones y requisitos específicos.</p>
+<h3 id="conceptos-principales">Conceptos principales</h3>
+<ul>
+<li><strong>Inventario:</strong> lista de equipos, grupos y variables asociadas.</li>
+<li><strong>Playbook:</strong> secuencia declarativa de tareas que se aplican a uno o más grupos.</li>
+<li><strong>Módulo:</strong> unidad de trabajo, por ejemplo instalar paquetes, gestionar servicios o copiar archivos.</li>
+<li><strong>Rol:</strong> estructura reutilizable para organizar tareas, variables, plantillas y archivos.</li>
+<li><strong>Idempotencia:</strong> ejecutar varias veces una tarea deja el sistema en el estado descrito, sin repetir cambios innecesarios.</li>
+</ul>
+<h3 id="ejemplo-desplegar-una-configuración-de-compose">Ejemplo: desplegar una configuración de Compose</h3>
+<p>Este ejemplo usa la colección <code>community.docker</code>, que debe estar instalada en el entorno de Ansible. El inventario debe apuntar a un servidor Linux de laboratorio al que se tenga acceso autorizado.</p>
+<p><code>inventario.ini</code>:</p>
+<pre><code class="language-ini"><span class="hljs-section">[servidores_web]</span>
+servidor1 <span class="hljs-attr">ansible_host</span>=<span class="hljs-number">192.0</span>.<span class="hljs-number">2.20</span> ansible_user=admin
+</code></pre>
+<p><code>desplegar.yml</code>:</p>
+<pre><code class="language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Actualizar</span> <span class="hljs-string">la</span> <span class="hljs-string">aplicación</span> <span class="hljs-string">en</span> <span class="hljs-string">el</span> <span class="hljs-string">servidor</span>
+  <span class="hljs-attr">hosts:</span> <span class="hljs-string">servidores_web</span>
+  <span class="hljs-attr">become:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">vars:</span>
+    <span class="hljs-attr">directorio_app:</span> <span class="hljs-string">/opt/mi-aplicacion</span>
+
+  <span class="hljs-attr">tasks:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Crear</span> <span class="hljs-string">el</span> <span class="hljs-string">directorio</span> <span class="hljs-string">de</span> <span class="hljs-string">la</span> <span class="hljs-string">aplicación</span>
+      <span class="hljs-attr">ansible.builtin.file:</span>
+        <span class="hljs-attr">path:</span> <span class="hljs-string">"<span class="hljs-template-variable">{{ directorio_app }}</span>"</span>
+        <span class="hljs-attr">state:</span> <span class="hljs-string">directory</span>
+        <span class="hljs-attr">owner:</span> <span class="hljs-string">root</span>
+        <span class="hljs-attr">group:</span> <span class="hljs-string">root</span>
+        <span class="hljs-attr">mode:</span> <span class="hljs-string">"0750"</span>
+
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Copiar</span> <span class="hljs-string">la</span> <span class="hljs-string">definición</span> <span class="hljs-string">de</span> <span class="hljs-string">Compose</span>
+      <span class="hljs-attr">ansible.builtin.copy:</span>
+        <span class="hljs-attr">src:</span> <span class="hljs-string">./compose.yaml</span>
+        <span class="hljs-attr">dest:</span> <span class="hljs-string">"<span class="hljs-template-variable">{{ directorio_app }}</span>/compose.yaml"</span>
+        <span class="hljs-attr">owner:</span> <span class="hljs-string">root</span>
+        <span class="hljs-attr">group:</span> <span class="hljs-string">root</span>
+        <span class="hljs-attr">mode:</span> <span class="hljs-string">"0640"</span>
+
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Aplicar</span> <span class="hljs-string">la</span> <span class="hljs-string">definición</span> <span class="hljs-string">de</span> <span class="hljs-string">Compose</span>
+      <span class="hljs-attr">community.docker.docker_compose_v2:</span>
+        <span class="hljs-attr">project_src:</span> <span class="hljs-string">"<span class="hljs-template-variable">{{ directorio_app }}</span>"</span>
+        <span class="hljs-attr">state:</span> <span class="hljs-string">present</span>
+</code></pre>
+<p>Comprobaciones y ejecución:</p>
+<pre><code class="language-bash">ansible-inventory -i inventario.ini --list
+ansible-playbook -i inventario.ini desplegar.yml --syntax-check
+ansible-playbook -i inventario.ini desplegar.yml --check
+ansible-playbook -i inventario.ini desplegar.yml
+</code></pre>
+<p>El modo <code>--check</code> ayuda a anticipar cambios, pero no todos los módulos pueden predecir completamente el resultado. Revisa la salida y el inventario antes de ejecutar el despliegue real. El usuario remoto necesita permisos adecuados y el anfitrión debe tener Docker y el complemento Compose instalados.</p>
+<h3 id="diagrama-uml-del-despliegue-con-ansible">Diagrama UML del despliegue con Ansible</h3>
+<p>Ansible ejecuta el playbook desde el equipo de control y se conecta por SSH al servidor Linux. Copia allí <code>compose.yaml</code> y aplica los servicios con Docker Compose. En este ejemplo, el servicio web publica el puerto <code>8080</code> del servidor hacia el puerto <code>80</code> del contenedor; la base de datos solo es accesible por la red interna de Docker y persiste sus datos en un volumen.</p>
+<p><img src="plantuml/ansible.svg" alt="Diagrama UML de despliegue con Ansible: un equipo de control ejecuta Ansible con inventario.ini y desplegar.yml, copia compose.yaml por SSH al servidor Linux y configura Docker Engine con Compose. El servidor ejecuta contenedores web y PostgreSQL conectados por una red interna, con los datos de PostgreSQL en un volumen; un cliente accede al servicio web por el puerto 8080."></p>
+<p>Fuente editable: <a href="plantuml/ansible.puml">ansible.puml</a>.</p>
+<h3 id="buenas-prácticas-con-ansible">Buenas prácticas con Ansible</h3>
+<ul>
+<li>Prueba primero en un grupo de laboratorio, no sobre todos los servidores.</li>
+<li>Usa variables para diferencias entre entornos y evita duplicar playbooks.</li>
+<li>Separa secretos de los archivos ordinarios; Ansible Vault puede cifrar variables, pero la contraseña o clave de Vault también debe custodiarse.</li>
+<li>Limita <code>become</code> y los permisos a las tareas que los necesiten.</li>
+<li>Revisa los cambios con <code>--check</code> cuando sea compatible y conserva la salida de ejecución.</li>
+<li>Usa roles para tareas comunes y versiona las colecciones necesarias en la documentación del proyecto.</li>
+</ul>
+<h2 id="5-diagramas-uml-de-despliegue">5. Diagramas UML de despliegue</h2>
+<p>Un <strong>diagrama UML de despliegue</strong> representa la distribución física o virtual de los componentes de software: qué artefactos se ejecutan en qué nodos y cómo se comunican. Complementa los diagramas físicos y lógicos de red; no los sustituye.</p>
+<h3 id="elementos-habituales">Elementos habituales</h3>
+<ul>
+<li><strong>Nodo:</strong> recurso donde se ejecuta software, como un servidor, una máquina virtual, un dispositivo o un entorno de contenedores.</li>
+<li><strong>Artefacto:</strong> elemento desplegable, como una imagen de contenedor, un paquete o una aplicación.</li>
+<li><strong>Entorno de ejecución:</strong> plataforma que ejecuta los artefactos, por ejemplo Docker Engine.</li>
+<li><strong>Camino de comunicación:</strong> conexión entre nodos, que puede indicar protocolo o puerto.</li>
+<li><strong>Dependencia:</strong> relación entre componentes o servicios.</li>
+</ul>
+<h3 id="ejemplo-con-plantuml">Ejemplo con PlantUML</h3>
+<p>Este diagrama describe una instalación sencilla en un único servidor. Los nombres de nodos, puertos y componentes deben coincidir con la solución que se documenta.</p>
+<p><img src="plantuml/dockercompose.png" alt="Diagrama UML titulado Despliegue de aplicación web con Docker Compose. En un Servidor Linux, Docker Engine aloja un Contenedor web conectado por red interna a un Contenedor PostgreSQL, cuyos datos se guardan en Volumen datos_db. El archivo compose.yaml define servicios. Un Cliente se conecta al servidor por HTTPS y este accede a Red externa mediante salida controlada. Diagrama técnico, sin tono emocional."></p>
+
+<pre><code><code>⚠️Sin servidor de PlantUML, especifica uno con "plantuml.server".
+
+@startuml
+title Despliegue de aplicación web con Docker Compose
+
+node "Cliente" as cliente
+
+node "Servidor Linux" as servidor {
+  node "Docker Engine" as docker {
+    artifact "Contenedor web" as web
+    database "Contenedor PostgreSQL" as db
+  }
+  artifact "compose.yaml" as compose
+  artifact "Volumen datos_db" as datos
+}
+
+cloud "Red externa" as red
+
+cliente --&gt; servidor : HTTPS
+servidor --&gt; red : salida controlada
+web --&gt; db : red interna
+db --&gt; datos : persistencia
+compose ..&gt; docker : define servicios
+@enduml
+</code></code></pre><p>Para que el diagrama sea útil, indica:</p>
+<ul>
+<li>El nombre y función de cada nodo, y si es físico, virtual o un contenedor.</li>
+<li>Los artefactos desplegados y sus relaciones.</li>
+<li>Los protocolos y puertos realmente permitidos entre componentes.</li>
+<li>Los límites de red relevantes, como VLAN, cortafuegos o zona desmilitarizada (DMZ).</li>
+<li>Las conexiones a servicios externos y los puntos de persistencia.</li>
+</ul>
+<p>No incluyas contraseñas, claves privadas ni otros secretos en un diagrama. Si una dirección IP o un nombre de servidor es sensible, usa valores de ejemplo o limita la distribución del documento.</p>
+<h2 id="6-otros-aspectos-importantes-del-despliegue">6. Otros aspectos importantes del despliegue</h2>
+<h3 id="pruebas-y-validación">Pruebas y validación</h3>
+<p>Una estrategia básica de validación puede comprobar:</p>
+<ul>
+<li><strong>Sintaxis:</strong> que los archivos YAML y playbooks se pueden analizar.</li>
+<li><strong>Estado:</strong> que todos los contenedores están activos y no reinician continuamente.</li>
+<li><strong>Conectividad:</strong> que los puertos publicados y las rutas están limitados a lo previsto.</li>
+<li><strong>Servicio:</strong> que una petición HTTP obtiene la respuesta esperada y que los registros no muestran errores.</li>
+<li><strong>Persistencia:</strong> que los datos siguen disponibles tras recrear el contenedor, en un entorno de pruebas.</li>
+<li><strong>Recuperación:</strong> que se ha probado restaurar una copia de seguridad.</li>
+</ul>
+<p>No expongas servicios a Internet para probarlos sin autorización y sin controles adecuados. Realiza las pruebas en un entorno aislado siempre que sea posible.</p>
+<h3 id="seguridad">Seguridad</h3>
+<ul>
+<li>Aplica el principio de <strong>mínimo privilegio</strong> a usuarios, contenedores y reglas de red.</li>
+<li>Publica solo los puertos que necesiten los clientes; evita exponer directamente bases de datos.</li>
+<li>Mantén imágenes, sistema operativo y dependencias actualizados, y revisa su procedencia.</li>
+<li>No ejecutes contenedores privilegiados ni montes rutas del anfitrión sin una necesidad justificada.</li>
+<li>Guarda los secretos fuera del repositorio y restringe el acceso al inventario y a los servidores.</li>
+<li>Registra cambios y ejecuciones sin almacenar credenciales en los logs.</li>
+</ul>
+<h3 id="monitorización-copias-y-vuelta-atrás">Monitorización, copias y vuelta atrás</h3>
+<p>Tras el despliegue, revisa disponibilidad, uso de CPU y memoria, espacio de disco, registros y alertas. Define quién recibe las alertas y qué acción debe realizar.</p>
+<p>Una copia de seguridad solo es útil si puede restaurarse. Documenta qué se copia, con qué frecuencia, durante cuánto tiempo se conserva y cómo se comprueba la restauración. Para volver atrás, conserva una versión anterior de la configuración e imagen compatible; las migraciones de bases de datos pueden impedir una vuelta atrás simple.</p>
+<h3 id="infraestructura-como-código-y-documentación">Infraestructura como código y documentación</h3>
+<p><strong>Infraestructura como Código (IaC)</strong> consiste en describir infraestructura y configuración mediante archivos versionables y automatizables. Compose describe servicios de contenedores; Ansible automatiza la configuración de máquinas y el despliegue de servicios. No reemplazan el diseño de red: deben reflejar decisiones documentadas sobre direccionamiento, segmentación, DNS, rutas, firewall y dependencias.</p>
+<p>Mantén la documentación junto al proyecto y actualízala cuando cambie la infraestructura. Como mínimo, registra:</p>
+<ul>
+<li>Arquitectura y diagramas físicos, lógicos y de despliegue.</li>
+<li>Requisitos, versiones, puertos, nombres DNS y dependencias.</li>
+<li>Procedimiento de instalación, actualización, comprobación y recuperación.</li>
+<li>Responsables, riesgos conocidos y cambios realizados.</li>
+</ul>
+<h2 id="7-flujo-completo-de-ejemplo-para-un-proyecto-asir">7. Flujo completo de ejemplo para un proyecto ASIR</h2>
+<ol>
+<li>Diseñar la red y los servicios; documentar subredes, VLAN, DNS y reglas necesarias.</li>
+<li>Crear en Git la estructura del proyecto, los diagramas y los archivos Compose sin secretos.</li>
+<li>Probar localmente la configuración con <code>docker compose config</code> y levantar los servicios en un entorno de desarrollo.</li>
+<li>Ejecutar pruebas de servicio y revisar registros, puertos y persistencia.</li>
+<li>Revisar los cambios mediante una PR y comprobar que la documentación coincide con la configuración.</li>
+<li>Preparar el servidor de laboratorio con acceso SSH autorizado y ejecutar el playbook de Ansible primero con comprobaciones.</li>
+<li>Desplegar la versión aprobada, verificar el servicio y guardar el resultado de la operación.</li>
+<li>Documentar incidencias, monitorización, copia de seguridad y procedimiento de recuperación.</li>
+</ol>
+<p>Este flujo conecta el diseño de red de la <a href="../UD7/ud7.html">UD7</a> con el control de versiones de la <a href="../UD5/ud05-git.html">UD5</a>, y lo amplía con automatización, despliegue y operación.</p>
+<h2 id="8-ideas-clave">8. Ideas clave</h2>
+<ul>
+<li>Docker Compose declara y ejecuta servicios relacionados en un anfitrión; Ansible automatiza tareas de configuración y despliegue en equipos.</li>
+<li>Git aporta historial y revisión, pero las credenciales nunca deben formar parte del repositorio.</li>
+<li>Un despliegue no termina al iniciar los servicios: hay que probarlos, observarlos y documentar cómo recuperarlos.</li>
+<li>El diagrama UML de despliegue muestra nodos, artefactos y comunicaciones; debe concordar con los diagramas y configuraciones de red.</li>
+<li>La automatización reduce errores repetitivos, pero requiere permisos mínimos, pruebas y revisión humana.</li>
+</ul>
+</body></html>

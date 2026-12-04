@@ -1,0 +1,22 @@
+@startuml
+title Despliegue de aplicación web con Docker Compose
+
+node "Cliente" as cliente
+
+node "Servidor Linux" as servidor {
+  node "Docker Engine" as docker {
+    artifact "Contenedor web" as web
+    database "Contenedor PostgreSQL" as db
+  }
+  artifact "compose.yaml" as compose
+  artifact "Volumen datos_db" as datos
+}
+
+cloud "Red externa" as red
+
+cliente --> servidor : HTTPS
+servidor --> red : salida controlada
+web --> db : red interna
+db --> datos : persistencia
+compose ..> docker : define servicios
+@enduml

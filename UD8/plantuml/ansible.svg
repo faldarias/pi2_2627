@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 930" role="img" aria-labelledby="title description">
+  <title id="title">Despliegue de aplicación con Ansible y Docker Compose</title>
+  <desc id="description">Ansible ejecuta un playbook desde un equipo de control, se conecta por SSH a un servidor Linux, copia la configuración de Compose y despliega contenedores web y PostgreSQL. Un cliente accede al servicio web y los datos de PostgreSQL se guardan en un volumen.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,4 L0,8 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 26px; font-weight: 700; }
+      .panel { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
+      .nested { fill: #eef2ff; stroke: #4f46e5; stroke-width: 2; }
+      .box { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .artifact { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.5; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .label { font-size: 16px; }
+      .small { font-size: 14px; fill: #475569; }
+      .link { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrow); }
+      .dashed { stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+
+  <text class="title" x="720" y="46" text-anchor="middle">Despliegue de aplicación con Ansible y Docker Compose</text>
+
+  <rect class="panel" x="40" y="100" width="400" height="610" rx="8"/>
+  <text class="heading" x="240" y="138" text-anchor="middle">Equipo de control</text>
+  <rect class="nested" x="90" y="175" width="300" height="100" rx="6"/>
+  <text class="heading" x="240" y="215" text-anchor="middle">Ansible Core</text>
+  <text class="small" x="240" y="244" text-anchor="middle">ansible-playbook</text>
+
+  <rect class="artifact" x="70" y="350" width="165" height="76" rx="5"/>
+  <text class="label" x="152" y="382" text-anchor="middle">inventario.ini</text>
+  <text class="small" x="152" y="407" text-anchor="middle">grupo servidores_web</text>
+  <rect class="artifact" x="250" y="350" width="165" height="76" rx="5"/>
+  <text class="label" x="332" y="382" text-anchor="middle">desplegar.yml</text>
+  <text class="small" x="332" y="407" text-anchor="middle">playbook</text>
+  <rect class="artifact" x="130" y="535" width="225" height="76" rx="5"/>
+  <text class="label" x="242" y="568" text-anchor="middle">compose.yaml</text>
+  <text class="small" x="242" y="592" text-anchor="middle">archivo de servicios</text>
+
+  <path class="link dashed" d="M152 350 V310 H200 V275"/>
+  <path class="link dashed" d="M332 350 V310 H280 V275"/>
+  <text class="small" x="240" y="327" text-anchor="middle">configura ejecución</text>
+
+  <g transform="translate(80 0)">
+  <rect class="panel" x="520" y="100" width="880" height="610" rx="8"/>
+  <text class="heading" x="960" y="138" text-anchor="middle">Servidor Linux · 192.0.2.20</text>
+  <rect class="artifact" x="570" y="175" width="285" height="72" rx="5"/>
+  <text class="label" x="712" y="206" text-anchor="middle">compose.yaml</text>
+  <text class="small" x="712" y="230" text-anchor="middle">/opt/mi-aplicacion/</text>
+
+  <rect class="nested" x="575" y="295" width="820" height="370" rx="8"/>
+  <text class="heading" x="985" y="333" text-anchor="middle">Docker Engine · Docker Compose v2</text>
+
+  <rect class="box" x="635" y="390" width="280" height="125" rx="6"/>
+  <text class="heading" x="775" y="429" text-anchor="middle">Contenedor web</text>
+  <text class="label" x="775" y="458" text-anchor="middle">nginx:1.27-alpine</text>
+  <text class="small" x="775" y="488" text-anchor="middle">puerto 8080 → 80</text>
+
+  <rect class="box" x="1030" y="390" width="280" height="125" rx="6"/>
+  <text class="heading" x="1170" y="429" text-anchor="middle">Contenedor db</text>
+  <text class="label" x="1170" y="458" text-anchor="middle">postgres:16-alpine</text>
+  <text class="small" x="1170" y="488" text-anchor="middle">sin puerto publicado</text>
+
+  <rect class="artifact" x="1065" y="555" width="210" height="68" rx="5"/>
+  <text class="label" x="1170" y="584" text-anchor="middle">Volumen datos_db</text>
+  <text class="small" x="1170" y="608" text-anchor="middle">datos persistentes</text>
+
+  <path class="link" d="M855 211 H900 V280 H985 V295"/>
+  <text class="small" x="908" y="267">define servicios</text>
+  </g>
+
+  <path class="link" d="M390 218 H480 V160 H600"/>
+  <text class="small" x="520" y="145" text-anchor="middle">SSH · TCP 22</text>
+
+  <path class="link" d="M355 574 H475 V211 H650"/>
+  <text class="small" x="520" y="400" text-anchor="middle" transform="rotate(-90 520 400)">copia por SSH</text>
+
+  <path class="link" d="M995 452 H1110"/>
+  <text class="small" x="1052" y="430" text-anchor="middle">red interna backend</text>
+  <path class="link" d="M1250 515 V555"/>
+
+  <rect class="box" x="840" y="800" width="240" height="78" rx="6"/>
+  <text class="heading" x="960" y="847" text-anchor="middle">Cliente</text>
+  <path class="link" d="M960 800 V745 H855 V515"/>
+  <text class="small" x="905" y="722" text-anchor="middle">HTTP · TCP 8080</text>
+</svg>
