@@ -304,7 +304,87 @@ Para que el diagrama sea útil, indica:
 
 No incluyas contraseñas, claves privadas ni otros secretos en un diagrama. Si una dirección IP o un nombre de servidor es sensible, usa valores de ejemplo o limita la distribución del documento.
 
-## 6. Otros aspectos importantes del despliegue
+## 6. OpenGnsys: despliegue masivo de imágenes
+
+**OpenGnsys** es una herramienta de código abierto especializada en el despliegue masivo de imágenes de sistemas operativos en infraestructuras educativas y empresariales. A diferencia de Docker Compose que gestiona contenedores en un único host, OpenGnsys se centra en la distribución física de sistemas operativos completos a múltiples máquinas clientes mediante arranque PXE.
+
+### Introducción y características
+
+OpenGnsys permite a los administradores:
+
+* **Crear y gestionar imágenes:** capturar imágenes de disco completas, parciales o por partición desde máquinas de referencia.
+* **Distribuir masivamente:** desplegar la misma imagen en decenas o cientos de equipos de forma automática y coordinada.
+* **Administrar inventario:** mantener un registro actualizado de máquinas clientes, sus características, estado y ubicación.
+* **Orquestar operaciones:** programar despliegues, actualizaciones y tareas administrativas en grupos de máquinas.
+* **Monitorizar:** seguir el progreso de operaciones y registrar eventos de cada cliente.
+* **Integrar con infraestructura existente:** funciona con DHCP, PXE, repositorios NFS y servidores web estándar.
+
+Originalmente desarrollada por la Universidad de Córdoba (España), OpenGnsys es especialmente útil en:
+
+* **Aulas informáticas:** revertir equipos a un estado conocido al final de cada sesión.
+* **Laboratorios de red:** mantener múltiples versiones de sistemas operativos sincronizadas.
+* **Entornos de producción con volumen:** administrar flotas de servidores o puestos de trabajo.
+
+### Arquitectura básica
+
+OpenGnsys funciona sobre un servidor centralizado y clientes que arranca por PXE:
+
+#### Componentes principales
+
+1. **Servidor OpenGnsys:**
+   * **Interfaz web:** panel de control basado en navegador para gestionar imágenes, máquinas y operaciones. Autentica usuarios y controla permisos.
+   * **Base de datos:** almacena configuración, inventario de máquinas, imágenes, registros de operaciones y resultados.
+   * **Servidor PXE/DHCP:** ofrece opciones de arranque a clientes que solicitan configuración de red. Puede ser un servicio integrado o delegado a un servidor DHCP independiente.
+   * **Repositorio de imágenes:** almacenamiento de las imágenes de sistemas operativos, normalmente en un volumen grande de NFS, FTP o HTTP.
+   * **Servidor de transferencia:** gestiona la descarga simultánea de imágenes a múltiples clientes, distribuyendo ancho de banda e evitando cuellos de botella.
+
+2. **Clientes:**
+   * Máquinas configuradas para arrancar por PXE (antes que desde disco duro).
+   * Reciben parámetros de red del servidor DHCP.
+   * Se conectan al servidor OpenGnsys para recibir instrucciones.
+   * Descargan y escriben la imagen en su disco o partición.
+
+3. **Administrador:**
+   * Accede a la interfaz web desde un navegador.
+   * Define grupos de máquinas, imágenes y operaciones.
+   * Monitoriza el progreso en tiempo real.
+
+#### Flujo básico de un despliegue
+
+1. Se conectan máquinas clientes a la red y se encienden.
+2. Realizan peticiones DHCP y reciben opciones PXE que señalan al servidor OpenGnsys.
+3. El cliente arranca un pequeño kernel Linux que se conecta al servidor.
+4. El servidor OpenGnsys asigna la máquina a un grupo y una operación (despliegue, restauración, etc.).
+5. El cliente descarga la imagen del repositorio y la escribe en su disco.
+6. Una vez completada, la máquina reinicia desde su disco duro y arranca el sistema operativo desplegado.
+7. El servidor registra el resultado de la operación.
+
+### Diagrama UML de despliegue con OpenGnsys
+
+El siguiente diagrama muestra la arquitectura de un despliegue típico con OpenGnsys:
+
+![Diagrama UML de arquitectura OpenGnsys. Un Servidor OpenGnsys contiene interfaz web, base de datos MySQL/MariaDB, repositorio de imágenes, servicios DHCP y PXE. Los administradores acceden por HTTPS. Los clientes arrancan por PXE, reciben imágenes del repositorio y actualizan su estado en la base de datos. Refleja despliegue masivo y centralizado.](./plantuml/opengnsys.png)
+
+Fuente editable: [opengnsys.puml](./plantuml/opengnsys.puml).
+
+### Integración con despliegue y control de versiones
+
+OpenGnsys complementa las herramientas de contenedores y automatización:
+
+* **Respecto a Docker Compose:** Compose gestiona servicios en contenedores dentro de un mismo host. OpenGnsys proporciona la capa de despliegue del sistema operativo base en múltiples máquinas físicas o virtuales donde posteriormente podrían ejecutarse contenedores.
+
+* **Respecto a Ansible:** Ansible puede automatizar la configuración de equipos tras el despliegue de OpenGnsys. Por ejemplo, después de desplegar una imagen base con OpenGnsys, Ansible puede instalar servicios adicionales y aplicar políticas en toda la flota.
+
+* **Control de versiones:** Las imágenes de OpenGnsys deben registrarse en Git o en un registro similar (con enlace simbólico o referencia), no almacenarse directamente en el repositorio de código. Versiona la configuración de OpenGnsys, los scripts de captura y los procedimientos de operación en Git. Los ficheros voluminosos (imágenes de disco) pertenecen a un sistema separado de gestión de artefactos.
+
+### Desafíos y consideraciones
+
+* **Almacenamiento:** las imágenes de sistemas operativos ocupan múltiples gigabytes; garantiza suficiente capacidad, redundancia y velocidad en el repositorio.
+* **Seguridad de red:** asegura que PXE solo está disponible en redes administrativas autorizadas; un arranque PXE accidental puede exponer máquinas a despliegues no autorizados.
+* **Consistencia:** tras desplegar una imagen, los clientes pueden cambiar su configuración; define procedimientos para volver a un estado conocido.
+* **Tiempo de operación:** despliegues masivos pueden durar horas; planifica ventanas de mantenimiento y comunica a usuarios.
+
+## 7. Otros aspectos importantes del despliegue
 
 ### Pruebas y validación
 
@@ -345,7 +425,7 @@ Mantén la documentación junto al proyecto y actualízala cuando cambie la infr
 * Procedimiento de instalación, actualización, comprobación y recuperación.
 * Responsables, riesgos conocidos y cambios realizados.
 
-## 7. Flujo completo de ejemplo para un proyecto ASIR
+## 8. Flujo completo de ejemplo para un proyecto ASIR
 
 1. Diseñar la red y los servicios; documentar subredes, VLAN, DNS y reglas necesarias.
 2. Crear en Git la estructura del proyecto, los diagramas y los archivos Compose sin secretos.
@@ -358,7 +438,7 @@ Mantén la documentación junto al proyecto y actualízala cuando cambie la infr
 
 Este flujo conecta el diseño de red de la [UD7](../UD7/ud7.md) con el control de versiones de la [UD5](../UD5/ud05-git.md), y lo amplía con automatización, despliegue y operación.
 
-## 8. Ideas clave
+## 9. Ideas clave
 
 * Docker Compose declara y ejecuta servicios relacionados en un anfitrión; Ansible automatiza tareas de configuración y despliegue en equipos.
 * Git aporta historial y revisión, pero las credenciales nunca deben formar parte del repositorio.

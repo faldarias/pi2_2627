@@ -1,0 +1,65 @@
+@startuml
+title Arquitectura de despliegue con OpenGnsys
+
+node "Clientes" as clientes {
+  artifact "Estaciones de trabajo" as pcs
+}
+
+cloud "Red de administración" as redadmin {
+}
+
+node "Servidor OpenGnsys" as servidor {
+  node "Servidor web" as web {
+    artifact "Interfaz web (HTTP/HTTPS)" as webui
+  }
+  
+  node "Base de datos" as bd {
+    database "MySQL/MariaDB" as mysql
+  }
+  
+  node "Repositorio de imágenes" as repo {
+    artifact "Almacenamiento de imágenes" as storage
+  }
+  
+  node "Servidor PXE/DHCP" as pxe {
+    artifact "Servicio DHCP" as dhcp
+    artifact "Servicio PXE" as pxeboot
+  }
+}
+
+cloud "Red de distribución" as redpxe {
+}
+
+node "Clientes a desplegar" as clientesdeploy {
+  artifact "Estaciones PXE-arrancables" as pxeclients
+}
+
+clientes --> servidor : gestión (SSH/HTTPS)
+servidor --> redadmin : interfaz administrativa
+pxeclients --> redpxe : arranque PXE
+redpxe --> pxe : peticiones de arranque
+pxe --> storage : descarga de imágenes
+pxeclients --> mysql : actualización de estado
+webui --> mysql : configuración
+web --> storage : gestión de imágenes
+
+note right of servidor
+  Servidor centralizado que:
+  • Gestiona imágenes de SO
+  • Orquesta despliegues por PXE
+  • Mantiene inventario de máquinas
+  • Monitoriza operaciones
+end note
+
+note right of clientes
+  Administradores controlan
+  despliegues masivos desde
+  la interfaz web
+end note
+
+note right of pxeclients
+  Reciben imágenes del servidor
+  sin necesidad de USB o DVD
+end note
+
+@enduml
