@@ -45,7 +45,320 @@ Separar entornos reduce el riesgo de probar cambios directamente sobre los usuar
 6. **Observar:** revisar métricas, registros y alertas.
 7. **Documentar y mejorar:** anotar la versión desplegada, incidencias y cambios pendientes.
 
-## 2. Docker Compose
+## 2. Modelos y arquitecturas de despliegue
+
+Antes de implementar una solución, es necesario definir dónde y cómo se desplegará. Existen modelos de infraestructura, patrones de arquitectura y herramientas que facilitan automatizar ese despliegue. Esta sección introduce los conceptos principales.
+
+### 2.1 Modelos de infraestructura
+
+Los despliegues pueden ubicarse en diferentes contextos según requisitos de control, escalabilidad, latencia y coste:
+
+#### On-Premise (Local)
+
+* **Ubicación:** datacenters internos de la organización.
+* **Ventajas:**
+  * Control total sobre hardware, software y datos.
+  * Latencia mínima para usuarios internos.
+  * Cumplimiento de normativas estrictas (ej. datos sensibles).
+* **Desventajas:**
+  * Inversión inicial y mantenimiento alto.
+  * Escalabilidad limitada sin inversión en hardware.
+  * Responsabilidad de seguridad y operación completa.
+* **Casos de uso:** Instituciones educativas, bancos, administraciones públicas, grandes empresas con infraestructura propia.
+
+#### Cloud Pública
+
+* **Ubicación:** servidores de proveedores como AWS, Azure, Google Cloud.
+* **Ventajas:**
+  * Escalabilidad elástica bajo demanda.
+  * Pago por uso; sin inversión inicial.
+  * Servicios gestionados (bases de datos, DNS, etc.) incluidos.
+  * Disponibilidad global con múltiples regiones.
+* **Desventajas:**
+  * Menor control sobre infraestructura física.
+  * Dependencia de conectividad y proveedor.
+  * Responsabilidad compartida sobre seguridad.
+  * Posibles costes sorpresa si no se gestiona bien.
+* **Casos de uso:** Startups, picos de demanda variables, aplicaciones globales.
+
+#### Cloud Privada
+
+* **Ubicación:** datacenters propios pero con software de virtualización de nube (OpenStack, vCloud).
+* **Ventajas:**
+  * Control como On-Premise con flexibilidad como Cloud.
+  * Elasticidad dentro del datacenter.
+  * Interfaz similar a nubes públicas.
+* **Desventajas:**
+  * Inversión en software y hardware.
+  * Requiere equipo especializado en administración.
+* **Casos de uso:** Grandes organizaciones que necesitan control e elasticidad.
+
+#### Cloud Híbrida
+
+* **Ubicación:** combinación de On-Premise y Cloud Pública.
+* **Ventajas:**
+  * Flexibilidad: cargas críticas locales, picos en nube.
+  * Diversificación de riesgos.
+  * Migración gradual a nube posible.
+* **Desventajas:**
+  * Complejidad de integración y gobernanza.
+  * Múltiples contratos y responsabilidades.
+* **Casos de uso:** Transformación digital gradual, fluctuaciones predecibles en demanda.
+
+#### Edge Computing
+
+* **Ubicación:** servidores locales en sucursales, CDN, IoT gateways, próximos al usuario.
+* **Ventajas:**
+  * Latencia mínima para aplicaciones críticas.
+  * Funciona con conectividad intermitente.
+  * Reduce ancho de banda hacia datacenter central.
+* **Desventajas:**
+  * Mayor complejidad operativa y distribuida.
+  * Capacidad limitada en cada nodo.
+* **Casos de uso:** Retail (caja), aplicaciones médicas en tiempo real, IoT, transmisión de vídeo.
+
+**Diagrama comparativo de modelos:**
+
+![Comparación de modelos de despliegue: On-Premise con datacenter interno, Cloud Pública con proveedores como AWS/Azure/GCP, Cloud Privada con OpenStack, Nube Híbrida con integración, y Edge Computing con servidores distribuidos.](./plantuml/modelos_despliegue.png)
+
+Fuente editable: [modelos_despliegue.puml](./plantuml/modelos_despliegue.puml).
+
+### 2.2 Virtualización tradicional vs Contenedores
+
+Ambos permiten ejecutar múltiples cargas de trabajo en un servidor físico, pero con arquitecturas y trade-offs distintos:
+
+#### Máquinas Virtuales (VM)
+
+Una máquina virtual es un emulador de hardware completo que ejecuta su propio sistema operativo.
+
+* **Componentes:**
+  * Hipervisor (KVM, ESXi, Hyper-V): software que gestiona VMs en el servidor físico.
+  * Sistema operativo huésped completo en cada VM.
+  * Aplicaciones encima del SO.
+* **Ventajas:**
+  * Aislamiento completo: un problema en una VM no afecta otras.
+  * Diferentes SO en el mismo host (Linux, Windows).
+  * Compatible con cualquier software legacy.
+* **Desventajas:**
+  * Sobrecarga de recursos: cada VM duplica SO, librerías, etc.
+  * Tamaño: imágenes de VMs suelen ocupar varios GB.
+  * Arranque lento: minutos para iniciar.
+* **Casos de uso:** Hosting compartido, aplicaciones legacy, múltiples SO.
+
+#### Contenedores (Docker, Podman)
+
+Un contenedor comparte el kernel del SO host pero aísla procesos, sistema de archivos y red a nivel de aplicación.
+
+* **Componentes:**
+  * Runtime de contenedores (Docker Engine, containerd).
+  * Sistema operativo host único.
+  * Cada contenedor solo incluye dependencias de su aplicación.
+* **Ventajas:**
+  * Eficiencia: comparten SO, ocupan MB.
+  * Rapidez: arrancan en segundos.
+  * Portabilidad: misma imagen en desarrollo, pruebas, producción.
+  * Densidad: muchos más contenedores que VMs en un host.
+* **Desventajas:**
+  * Aislamiento menos completo que VMs (todos comparten kernel).
+  * Requiere que las aplicaciones sean diseñadas para contenedores.
+  * Gestión más compleja en escala.
+* **Casos de uso:** Microservicios, CI/CD, aplicaciones nativas de nube.
+
+#### Orquestación de Contenedores (Kubernetes)
+
+Cuando hay decenas de contenedores en múltiples hosts, es necesario orquestarlos:
+
+* **Kubernetes** es la plataforma estándar para orquestación.
+* **Responsabilidades:**
+  * Distribución de contenedores entre nodos.
+  * Escalado automático según demanda.
+  * Tolerancia a fallos: si un nodo cae, sus contenedores se reinician en otro.
+  * Actualización sin paradas.
+  * Gestión de red, almacenamiento y secretos.
+* **Desafíos:**
+  * Curva de aprendizaje pronunciada.
+  * Overhead operativo en clusters pequeños.
+
+**Diagrama comparativo:**
+
+![Comparación arquitectural: VMs con hipervisor ejecutando SOs huéspedes completos vs Contenedores compartiendo kernel con solo dependencias de aplicaciones vs Kubernetes orquestando múltiples contenedores en un cluster.](./plantuml/virtualizacion_vs_contenedores.png)
+
+Fuente editable: [virtualizacion_vs_contenedores.puml](./plantuml/virtualizacion_vs_contenedores.puml).
+
+### 2.3 Microservicios y arquitectura distribuida
+
+La arquitectura de **microservicios** divide una aplicación grande en servicios pequeños, independientes y desplegables por separado.
+
+**Características:**
+
+* **Descomposición:** cada microservicio es responsable de un área de negocio (ej. usuarios, pagos, inventario).
+* **Comunicación:** se comunican por APIs (HTTP/REST, gRPC) o colas de mensajes (RabbitMQ, Kafka).
+* **Despliegue independiente:** cada servicio se despliega, escala y actualiza sin afectar otros.
+* **Equipo autónomo:** cada equipo puede elegir tecnologías y ciclos de vida.
+
+**Ventajas:**
+
+* Escalabilidad selectiva: solo se escala el servicio sobrecargado.
+* Tolerancia a fallos: un servicio caído no tumba toda la aplicación.
+* Facilita DevOps: equipos pueden actuar de forma independiente.
+* Facilita innovación: nuevas tecnologías en nuevos servicios.
+
+**Desventajas:**
+
+* Complejidad operativa: más componentes que monitorizar y actualizar.
+* Debugging distribuido: errores pueden cruzar múltiples servicios.
+* Consistencia de datos: transacciones distribuidas son difíciles.
+* Requerimientos de red: latencia entre servicios.
+
+**Relación con contenedores:**
+
+Los contenedores son la tecnología ideal para desplegar microservicios. Cada contenedor empaqueta un microservicio con sus dependencias, facilitando:
+
+* Portabilidad entre entornos.
+* Consistencia entre desarrollo y producción.
+* Escalado granular con orquestadores como Kubernetes.
+
+### 2.4 Integración y Despliegue Continuo (CI/CD)
+
+**Integración Continua (CI)** es la práctica de integrar código frecuentemente (varias veces al día) y validarlo automáticamente.
+
+**Despliegue Continuo (CD)** automatiza el movimiento del código a través de entornos hasta producción.
+
+#### Flujo típico CI/CD
+
+1. **Commit a repositorio:** un desarrollador hace push a Git.
+2. **Webhook dispara pipeline:** el sistema CI/CD detecta el cambio.
+3. **Build:** compila código, construye imágenes de contenedor.
+4. **Test:** ejecuta pruebas unitarias, integración, end-to-end.
+5. **Análisis:** revisa calidad de código (SonarQube), dependencias vulnerables.
+6. **Artefacto:** genera imagen de contenedor, paquete o ejecutable.
+7. **Deploy a preproducción:** despliega automáticamente a un entorno de pruebas.
+8. **Validación:** ejecuta pruebas de humo y comportamiento.
+9. **Aprobación:** requiere revisión manual (Continuous Delivery) o se despliega automáticamente (Continuous Deployment).
+10. **Deploy a producción:** despliega a usuarios reales.
+11. **Monitorización:** captura logs, métricas y alertas en producción.
+
+#### Herramientas CI/CD comunes
+
+* **Jenkins:** plataforma de automatización flexible y extensible.
+* **GitHub Actions:** integrado en GitHub, flujos definidos en YAML.
+* **GitLab CI/CD:** integrado en GitLab.
+* **Azure DevOps:** plataforma completa de Microsoft.
+* **CircleCI, TravisCI:** soluciones SaaS simplificadas.
+
+**Diagrama de pipeline CI/CD:**
+
+![Pipeline CI/CD: desde commit en Git, pasando por build, test, análisis, almacenamiento de artefactos, despliegue en preproducción, validación, aprobación, despliegue en producción y monitorización.](./plantuml/cicd_pipeline.png)
+
+Fuente editable: [cicd_pipeline.puml](./plantuml/cicd_pipeline.puml).
+
+#### Beneficios de CI/CD
+
+* **Velocidad:** código llega a usuarios rápidamente.
+* **Calidad:** cambios se validan automáticamente antes de producción.
+* **Confiabilidad:** procesos repetibles reducen errores humanos.
+* **Feedback rápido:** desarrolladores saben en minutos si algo está mal.
+
+### 2.5 Infraestructura como Código (IaC)
+
+**Infraestructura como Código** significa describir servidores, redes y configuraciones mediante archivos versionables, en lugar de hacer cambios manuales.
+
+#### Enfoques
+
+**Declarativo (describe el estado deseado):**
+
+* Especificas **qué** quieres, no **cómo** conseguirlo.
+* Idempotente: ejecutar múltiples veces da el mismo resultado.
+* Más fácil de auditar y versionar.
+* Ejemplos: **Terraform**, **CloudFormation** (AWS), **Ansible** (parcial).
+
+**Imperativo (describe los pasos):**
+
+* Especificas **cómo** hacer las cosas, paso a paso.
+* Similar a un script tradicional.
+* Menos idempotente por defecto; requiere cuidado.
+* Ejemplos: scripts de shell, **Ansible** (tareas), procedimientos manuales.
+
+#### Herramientas principales
+
+**Terraform (Declarativa):**
+
+* Lenguaje: HCL (HashiCorp Configuration Language).
+* Provider-agnóstico: funciona con AWS, Azure, GCP, On-Premise.
+* Estado centralizado: rastrea lo que existe y lo que cambió.
+* Uso: `terraform apply` crea/actualiza infraestructura.
+
+Ejemplo:
+
+```hcl
+resource "aws_instance" "web" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t2.micro"
+  tags = {
+    Name = "web-server"
+  }
+}
+```
+
+**Ansible (Flexible, declarativo + imperativo):**
+
+* Lenguaje: YAML simple.
+* Agentless: se conecta por SSH, sin software adicional en nodos.
+* Idempotencia: módulos diseñados para ser idempotentes.
+* Uso: `ansible-playbook` aplica configuración.
+
+Ejemplo (Declarativo):
+
+```yaml
+- hosts: servers
+  tasks:
+    - name: Instalar nginx
+      apt:
+        name: nginx
+        state: present
+```
+
+**Puppet (Declarativa, con agente):**
+
+* Lenguaje: DSL (Domain-Specific Language).
+* Agente: requiere software Puppet en cada nodo.
+* Desired State Catalog: compila configuración a catálogo.
+* Auditoria: registra cambios realizados.
+
+**Chef (Imperativa, con agente):**
+
+* Lenguaje: Ruby (recetas y cookbooks).
+* Agente + Server: arquitectura cliente-servidor.
+* Flexibilidad: permite lógica compleja en recetas.
+* Curva de aprendizaje: requiere conocer Ruby.
+
+#### Comparación de herramientas
+
+| Característica | Terraform | Ansible | Puppet | Chef |
+|---|---|---|---|---|
+| Enfoque | Declarativo | Mixto | Declarativo | Imperativo |
+| Lenguaje | HCL | YAML | DSL | Ruby |
+| Agente | No | No | Sí | Sí |
+| Provider | Multi | Multi | Multi | Multi |
+| Curva aprendizaje | Media | Baja | Media | Alta |
+| Caso ideal | Infraestructura | Config + Deploy | Config estable | Config compleja |
+
+**Diagrama de enfoques y herramientas:**
+
+![Comparación de enfoques IaC: Declarativos (Terraform, CloudFormation, Ansible), Imperativos (Scripts, Ansible tareas) y Gestión de Configuración (Puppet, Chef, Ansible).](./plantuml/iac_herramientas.png)
+
+Fuente editable: [iac_herramientas.puml](./plantuml/iac_herramientas.puml).
+
+#### Buenas prácticas en IaC
+
+* **Versioná código y configuración:** usa Git para todo.
+* **Modulariza:** crea componentes reutilizables (módulos Terraform, roles Ansible).
+* **Separa secretos:** nunca hardcodees credenciales; usa gestores de secretos.
+* **Valida antes de desplegar:** `terraform plan`, `ansible-playbook --check`.
+* **Documenta:** incluye comentarios y READMEs para cada componente.
+* **Automatiza test:** prueba configuración en entornos de desarrollo antes de producción.
+
+## 3. Docker Compose
 
 **Docker Compose** permite definir una aplicación formada por varios contenedores en un archivo YAML, normalmente `compose.yaml`. Por ejemplo, una aplicación web puede depender de un servidor web y una base de datos. Compose describe los servicios, las redes y los volúmenes necesarios para ejecutarlos juntos.
 
@@ -126,7 +439,7 @@ El repositorio puede guardar `compose.yaml`, archivos de configuración de ejemp
 
 No publiques contraseñas, tokens, claves privadas ni certificados privados en el repositorio ni en imágenes. En producción, usa un gestor de secretos o el mecanismo de secretos disponible en la plataforma. Los ficheros de entorno son prácticos para desarrollo, pero no equivalen por sí solos a un almacén seguro de secretos.
 
-## 3. Git para desplegar de forma controlada
+## 4. Git para desplegar de forma controlada
 
 Git permite versionar los archivos que describen la infraestructura, revisar cambios y saber qué versión se ha desplegado. En un proyecto ASIR pueden mantenerse juntos:
 
@@ -167,7 +480,7 @@ Antes de ejecutar `git add`, comprueba que los cambios no incluyen credenciales,
 
 Guardar configuraciones en Git no convierte automáticamente un proceso en GitOps. Hace falta definir quién puede aprobar y aplicar cambios, cómo se protegen las credenciales, qué entornos están autorizados y cómo se detectan desviaciones.
 
-## 4. Ansible para automatizar servidores
+## 5. Ansible para automatizar servidores
 
 **Ansible** es una herramienta de automatización que administra equipos, normalmente conectándose por SSH a servidores Linux. Describe tareas en *playbooks* YAML y no requiere instalar un agente permanente en cada anfitrión. Para Windows existen conexiones y requisitos específicos.
 
@@ -251,7 +564,7 @@ Fuente editable: [ansible.puml](./plantuml/ansible.puml).
 * Revisa los cambios con `--check` cuando sea compatible y conserva la salida de ejecución.
 * Usa roles para tareas comunes y versiona las colecciones necesarias en la documentación del proyecto.
 
-## 5. Diagramas UML de despliegue
+## 6. Diagramas UML de despliegue
 
 Un **diagrama UML de despliegue** representa la distribución física o virtual de los componentes de software: qué artefactos se ejecutan en qué nodos y cómo se comunican. Complementa los diagramas físicos y lógicos de red; no los sustituye.
 
@@ -304,7 +617,7 @@ Para que el diagrama sea útil, indica:
 
 No incluyas contraseñas, claves privadas ni otros secretos en un diagrama. Si una dirección IP o un nombre de servidor es sensible, usa valores de ejemplo o limita la distribución del documento.
 
-## 6. OpenGnsys: despliegue masivo de imágenes
+## 7. OpenGnsys: despliegue masivo de imágenes
 
 **OpenGnsys** es una herramienta de código abierto especializada en el despliegue masivo de imágenes de sistemas operativos en infraestructuras educativas y empresariales. A diferencia de Docker Compose que gestiona contenedores en un único host, OpenGnsys se centra en la distribución física de sistemas operativos completos a múltiples máquinas clientes mediante arranque PXE.
 
@@ -384,7 +697,7 @@ OpenGnsys complementa las herramientas de contenedores y automatización:
 * **Consistencia:** tras desplegar una imagen, los clientes pueden cambiar su configuración; define procedimientos para volver a un estado conocido.
 * **Tiempo de operación:** despliegues masivos pueden durar horas; planifica ventanas de mantenimiento y comunica a usuarios.
 
-## 7. Otros aspectos importantes del despliegue
+## 8. Otros aspectos importantes del despliegue
 
 ### Pruebas y validación
 
@@ -425,7 +738,7 @@ Mantén la documentación junto al proyecto y actualízala cuando cambie la infr
 * Procedimiento de instalación, actualización, comprobación y recuperación.
 * Responsables, riesgos conocidos y cambios realizados.
 
-## 8. Flujo completo de ejemplo para un proyecto ASIR
+## 9. Flujo completo de ejemplo para un proyecto ASIR
 
 1. Diseñar la red y los servicios; documentar subredes, VLAN, DNS y reglas necesarias.
 2. Crear en Git la estructura del proyecto, los diagramas y los archivos Compose sin secretos.
@@ -438,7 +751,7 @@ Mantén la documentación junto al proyecto y actualízala cuando cambie la infr
 
 Este flujo conecta el diseño de red de la [UD7](../UD7/ud7.md) con el control de versiones de la [UD5](../UD5/ud05-git.md), y lo amplía con automatización, despliegue y operación.
 
-## 9. Ideas clave
+## 10. Ideas clave
 
 * Docker Compose declara y ejecuta servicios relacionados en un anfitrión; Ansible automatiza tareas de configuración y despliegue en equipos.
 * Git aporta historial y revisión, pero las credenciales nunca deben formar parte del repositorio.

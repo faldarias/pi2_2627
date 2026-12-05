@@ -1,0 +1,36 @@
+@startuml
+title Infraestructura como Código: Enfoques y herramientas
+
+rectangle "Declarativa" as declarativa {
+  rectangle "Terraform\nProvider-agnóstico\nEstado deseado" as tf
+  rectangle "CloudFormation\nEspecífico AWS\nTemplates JSON/YAML" as cf
+  rectangle "Ansible (Declarativo)\nYAML idempotente" as ansibledc
+}
+
+rectangle "Imperativa" as imperativa {
+  rectangle "Scripts Shell/Python\nProcesos paso a paso" as scripts
+  rectangle "Ansible (Tareas)\nPlaybooks secuenciales" as ansibletk
+}
+
+rectangle "Gestión de Configuración" as config {
+  rectangle "Puppet\nDSL declarativo\nAgente en nodos" as puppet
+  rectangle "Chef\nRecipes en Ruby\nAgente + Server" as chef
+  rectangle "Ansible\nRoles y playbooks\nAgentless" as ansiblecfg
+}
+
+note bottom of declarativa
+  Preferible para infraestructura
+  Facilita auditoría y versioning
+end note
+
+note bottom of imperativa
+  Útil para procesos complejos
+  Requiere más validación
+end note
+
+note bottom of config
+  Gestiona configuración
+  post-despliegue del SO
+end note
+
+@enduml

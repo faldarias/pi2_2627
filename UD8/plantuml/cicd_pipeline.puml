@@ -1,0 +1,63 @@
+@startuml
+title CI/CD: Integración y despliegue continuo
+
+actor Desarrollador as dev
+
+component "Repositorio Git" as repo
+component "CI/CD Pipeline" as pipeline {
+  component "Build" as build
+  component "Test" as test
+  component "Análisis" as quality
+  component "Artefacto" as artifact
+  component "Deploy Pre" as deploy_pre
+  component "Validación" as int_test
+  component "Aprobación" as approval
+  component "Deploy Prod" as deploy_prod
+  component "Monitor" as monitor
+}
+
+database "Registro" as registry
+node "Desarrollo" as dev_env
+node "Preproducción" as pre_env
+node "Producción" as prod_env
+
+dev --> repo : push
+repo --> pipeline : webhook
+build --> test
+test --> quality
+quality --> artifact
+artifact --> registry : almacenar
+artifact --> deploy_pre
+deploy_pre --> pre_env
+pre_env --> int_test
+int_test --> approval
+approval --> deploy_prod
+deploy_prod --> prod_env
+prod_env --> monitor
+
+note right of build
+  Compilar, construir
+  imágenes, paquetes
+end note
+
+note right of test
+  Unit tests
+  Integration tests
+end note
+
+note right of quality
+  Análisis de código
+  Dependencias
+end note
+
+note right of approval
+  Gate manual
+  o automático
+end note
+
+note right of monitor
+  Logs y alertas
+  Métricas reales
+end note
+
+@enduml

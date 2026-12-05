@@ -1,0 +1,86 @@
+@startuml
+title Virtualización tradicional vs Contenedores
+
+rectangle "Arquitectura con Máquinas Virtuales" as vmarch {
+  node "Servidor físico" as phys {
+    artifact "Hipervisor (KVM, ESXi, Hyper-V)" as hyper
+    
+    node "SO Huésped 1" as vm1 {
+      artifact "Aplicación 1" as app1
+    }
+    
+    node "SO Huésped 2" as vm2 {
+      artifact "Aplicación 2" as app2
+    }
+    
+    hyper --> vm1
+    hyper --> vm2
+  }
+  
+  note right of hyper
+    • Aislamiento completo
+    • Sobrecarga de SO
+    • GB de tamaño
+    • Arranque lento
+  end note
+}
+
+rectangle "Arquitectura con Contenedores" as carch {
+  node "Servidor físico" as physc {
+    artifact "Docker Engine / Runtime" as runtime
+    
+    node "Contenedor 1" as cont1 {
+      artifact "Dependencias App 1" as dep1
+      artifact "Aplicación 1" as capp1
+    }
+    
+    node "Contenedor 2" as cont2 {
+      artifact "Dependencias App 2" as dep2
+      artifact "Aplicación 2" as capp2
+    }
+    
+    artifact "SO Host compartido" as oshost
+    
+    runtime --> cont1
+    runtime --> cont2
+    oshost -.-> runtime
+  }
+  
+  note right of runtime
+    • Aislamiento por procesos
+    • Menor sobrecarga
+    • MB de tamaño
+    • Arranque rápido
+  end note
+}
+
+rectangle "Orquestación (Kubernetes)" as k8s {
+  node "Cluster Kubernetes" as k8scluster {
+    artifact "Control Plane" as cp
+    
+    node "Nodo 1" as n1 {
+      artifact "Pod A" as pa
+      artifact "Pod B" as pb
+    }
+    
+    node "Nodo 2" as n2 {
+      artifact "Pod C" as pc
+      artifact "Pod D" as pd
+    }
+    
+    cp --> n1
+    cp --> n2
+  }
+  
+  note right of k8s
+    • Orquestación automática
+    • Escalado elástico
+    • Tolerancia a fallos
+    • Distribución multi-nodo
+  end note
+}
+
+vmarch -.-> carch : evolución
+carch -.-> k8s : escalado
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+title Modelos de despliegue: On-Premise, Cloud y Edge
+
+rectangle "On-Premise (Local)" as onprem {
+  rectangle "Datacenter interno" {
+    artifact "Servidores físicos" as srvfis
+    artifact "Almacenamiento local" as stor
+    artifact "Red interna" as redint
+  }
+  note right of srvfis
+    Control total
+    Latencia baja
+    Costo inicial alto
+  end note
+}
+
+rectangle "Cloud Pública" as cloudpub {
+  cloud "Proveedor (AWS, Azure, GCP)" {
+    artifact "Máquinas virtuales" as vm
+    artifact "Servicios gestionados" as svc
+    artifact "Almacenamiento en nube" as storc
+  }
+  note right of vm
+    Escalabilidad
+    Pago por uso
+    Responsabilidad compartida
+  end note
+}
+
+rectangle "Cloud Privada/Híbrida" as cloudhib {
+  artifact "OpenStack, vCloud" as privcloud
+  artifact "Conexión segura on-prem" as vpn
+  note right of privcloud
+    Control + elasticidad
+    Inversión inicial
+  end note
+}
+
+rectangle "Edge Computing" as edge {
+  artifact "Servidores locales (sucursales)" as edgesrv
+  artifact "CDN, IoT gateways" as edgenet
+  note right of edgesrv
+    Latencia mínima
+    Procesamiento local
+    Conexión a nube central
+  end note
+}
+
+onprem -.-> cloudpub : escalabilidad
+cloudpub -.-> cloudhib : control
+cloudhib -.-> edge : distribución
+@enduml
